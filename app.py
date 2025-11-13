@@ -6,7 +6,7 @@ from fastapi import FastAPI
 import json
 import os
 from dotenv import load_dotenv
-from QASystem.retrievalandgenrator import get_result
+from hybrid_system import get_hybrid_result as get_result
 
 #loading the environment variable
 load_dotenv()
@@ -27,10 +27,26 @@ async def index(request: Request):
     
 @app.post("/get_answer")
 async def get_answer(request: Request, question: str = Form(...)):
-    print(question)
-    answer= get_result(question)
-    response_data = jsonable_encoder(json.dumps({"answer": answer}))
-    res = Response(response_data)
+    print(f"\n🔍 USER QUERY: {question}")
+
+    result = get_result(question)
+
+    # Print response details to terminal
+    method = result.get('method', 'unknown')
+    print(f"📊 METHOD USED: {method}")
+
+    if 'colleges' in result:
+        print(f"✅ FOUND COLLEGES: {result['total_available']} colleges")
+        print(f"   Filters: {result.get('filters_applied', 'None')}")
+    elif 'answer' in result:
+        print(f"💬 RESPONSE: {result['answer'][:200]}{'...' if len(result['answer']) > 200 else ''}")
+    elif 'error' in result:
+        print(f"❌ ERROR: {result['error']}")
+
+    print("-" * 80)
+
+    response_data = jsonable_encoder(result)
+    res = Response(content=json.dumps(response_data), media_type="application/json")
     return res
     
 if __name__ == "__main__":

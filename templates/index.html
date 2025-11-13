@@ -120,7 +120,35 @@
                       return response.json();
                   })
                   .then(data => {
-                      answer.value = data.answer;
+                      // Handle different response formats
+                      if (data.colleges && Array.isArray(data.colleges)) {
+                          // Structured filtering response
+                          let responseText = `Found ${data.total_available} colleges for AIR ${data.air}\n`;
+                          responseText += `Filters: ${data.filters_applied}\n\n`;
+                          responseText += `Top ${data.colleges.length} colleges:\n`;
+
+                          data.colleges.forEach((college, index) => {
+                              responseText += `${index + 1}. ${college.institute}\n`;
+                              responseText += `   Program: ${college.program}\n`;
+                              responseText += `   Category: ${college.seat_type}\n`;
+                              responseText += `   Round: ${college.round}, Year: ${college.year}\n\n`;
+                          });
+
+                          if (data.message) {
+                              responseText = data.message + "\n\n" + responseText;
+                          }
+
+                          answer.value = responseText;
+                      } else if (data.answer) {
+                          // RAG response
+                          answer.value = data.answer;
+                      } else if (data.error) {
+                          // Error response
+                          answer.value = `Error: ${data.error}`;
+                      } else {
+                          // Unknown format
+                          answer.value = JSON.stringify(data, null, 2);
+                      }
                   })
                   .catch(error => {
                       Swal.fire({

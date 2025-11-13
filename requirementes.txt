@@ -3,6 +3,17 @@ haystack-ai
 fastapi
 uvicorn
 python-dotenv
-pathlib
-
--e .
+pypdf
+nltk
+sentence-transformers
+python-multipart
+openai
+groq
+anthropic
+google-generativeai
+requests
+transformers
+torch
+jinja2
+pandas
+openpyxl
